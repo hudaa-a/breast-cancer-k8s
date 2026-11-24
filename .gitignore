@@ -1,0 +1,15 @@
+# Mot de passe MinIO et clé d'API du TP, seulement encodés en Base64
+tp ml-k8s/k8s/01-secrets.yaml
+
+# Essais et captures d'erreur. Les figures du rapport sont dans rapport/figures/
+captures/
+
+# Énoncés du cours. Le compte rendu, lui, est versionné.
+*.pdf
+!rapport/RAPPORT.pdf
+
+__pycache__/
+*.pyc
+.venv/
+Thumbs.db
+.DS_Store

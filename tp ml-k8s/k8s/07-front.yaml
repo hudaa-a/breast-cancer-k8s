@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: bc-front
+  name: bc-front
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bc-front
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: bc-front
+    spec:
+      containers:
+      - image: bc-front:1.0
+        imagePullPolicy: IfNotPresent
+        name: bc-front
+        env:
+        - name: API_URL
+          value: http://bc-api:8000
+        - name: APP_TITLE
+          valueFrom:
+            configMapKeyRef:
+              name: ml-config
+              key: APP_TITLE
+        - name: API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: api-secret
+              key: API_KEY
+        ports:
+        - containerPort: 8501
+        startupProbe:
+          httpGet:
+            path: /_stcore/health
+            port: 8501
+          periodSeconds: 5
+          failureThreshold: 24
+        livenessProbe:
+          httpGet:
+            path: /_stcore/health
+            port: 8501
+        readinessProbe:
+          httpGet:
+            path: /_stcore/health
+            port: 8501
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: "1"
+            memory: 768Mi
+status: {}
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: bc-front
+  name: bc-front
+spec:
+  ports:
+  - name: 80-8501
+    port: 80
+    protocol: TCP
+    targetPort: 8501
+  selector:
+    app: bc-front
+  type: ClusterIP
+status:
+  loadBalancer: {}
