@@ -13,3 +13,4 @@ __pycache__/
 .venv/
 Thumbs.db
 .DS_Store
+!rapport/RAPPORT-CICD.pdf
