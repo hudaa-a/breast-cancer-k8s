@@ -40,14 +40,23 @@ La v2 (forêt) classe moins bien (accuracy 0,9561, F1 0,9655) et régresse mieux
 ## Dépôt
 
 ```text
+.github/workflows/
+  ci.yml          teste la stack sur un Minikube jetable
+  cd.yml          met à jour l'API sur le PC du TP
 tp ml-k8s/
   app/            trainer, API, front
   k8s/            manifestes, de 00 à 12
   scripts/        construction des images et test de l’API
 rapport/
-  RAPPORT.md      compte rendu
+  RAPPORT.pdf     compte rendu
   figures/        captures gardées pour le rapport
 ```
+
+## CI et CD
+
+À chaque push, `ci.yml` construit les images dans un Minikube éphémère, crée les Secrets à partir des secrets GitHub, applique les manifestes dans l'ordre du TP et appelle `/api/info`. Si cette CI est verte sur `main`, `cd.yml` tourne sur un runner auto-hébergé, le PC où Minikube est déjà installé. Il charge `bc-api:<commit>` et fait un rolling update du conteneur `api`. Si le test `http://bc.local/api/info` échoue, il annule le déploiement.
+
+Les trois secrets à créer dans Settings, Secrets and variables, Actions : `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `API_KEY`. Les valeurs sont celles de l'énoncé. Le runner auto-hébergé doit voir `docker`, `minikube`, `kubectl`, et `bc.local` (tunnel déjà ouvert).
 
 L’ordre d’application des manifestes est celui des numéros de fichiers. `12-api-v2.yaml` est la mise à jour vers `bc-api:2.0` et les modèles `v2`. `kubectl rollout undo deployment/bc-api` revient à la révision v1.
 
